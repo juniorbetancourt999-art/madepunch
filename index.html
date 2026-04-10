@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow Market</title>
+<style>
+body {
+  margin: 0;
+  font-family: monospace;
+  background: black;
+  color: #00ffcc;
+  overflow-x: hidden;
+}
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+header {
+  text-align: center;
+  padding: 20px;
+  border-bottom: 1px solid #00ffcc;
+}
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+.card {
+  background: #111;
+  border: 1px solid #00ffcc;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: 0.3s;
+}
+.card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #00ffcc;
+}
+.card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+.card-content { padding: 15px; }
+.price { color: #ff0077; font-weight: bold; }
+button {
+  background: black;
+  color: #00ffcc;
+  border: 1px solid #00ffcc;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+#cart {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: #111;
+  padding: 10px;
+  border: 1px solid #00ffcc;
+}
+#loginScreen {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 10;
+}
+input {
+  margin: 5px;
+  padding: 10px;
+  background: black;
+  border: 1px solid #00ffcc;
+  color: #00ffcc;
+}
+#adminPanel {
+  padding: 20px;
+  border-top: 1px solid #00ffcc;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="loginScreen">
+  <h2>ACCESS TERMINAL</h2>
+  <input type="text" id="user" placeholder="Username">
+  <input type="password" id="pass" placeholder="Password">
+  <button onclick="login()">ENTER</button>
+</div>
+
+<header>
+  <h1>☠ SHADOW MARKET ☠</h1>
+  <p>Encrypted • Private • Secure</p>
+</header>
+
+<div id="cart">🛒 Cart: <span id="cartCount">0</span></div>
+
+<div class="container" id="products"></div>
+
+<div id="adminPanel">
+  <h3>Admin Panel</h3>
+  <input id="name" placeholder="Item name">
+  <input id="price" placeholder="Price">
+  <input id="image" placeholder="Image URL">
+  <button onclick="addProduct()">Add Item</button>
+</div>
+
+<script>
+// Matrix Effect
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+const letters = "01";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+function draw() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#0f0";
+  ctx.font = fontSize + "px monospace";
+  drops.forEach((y, i) => {
+    const text = letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text, i*fontSize, y*fontSize);
+    if(y*fontSize > canvas.height && Math.random() > 0.975) drops[i]=0;
+    drops[i]++;
+  });
+}
+setInterval(draw, 33);
+
+// Login
+function login(){
+  document.getElementById("loginScreen").style.display = "none";
+}
+
+// Products
+let cart = 0;
+const container = document.getElementById("products");
+function renderProduct(product){
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <img src="${product.image}">
+    <div class="card-content">
+      <h3>${product.name}</h3>
+      <p class="price">${product.price}</p>
+      <button onclick="addToCart()">Buy</button>
+    </div>
+  `;
+  container.appendChild(card);
+}
+
+function addToCart(){
+  cart++;
+  document.getElementById("cartCount").innerText = cart;
+}
+
+// Admin add
+function addProduct(){
+  const name = document.getElementById("name").value;
+  const price = document.getElementById("price").value;
+  const image = document.getElementById("image").value;
+  renderProduct({name, price, image});
+}
+
+// Starter products
+renderProduct({name:"Elite Access", price:"$99", image:"https://via.placeholder.com/300"});
+renderProduct({name:"Secure Package", price:"$199", image:"https://via.placeholder.com/300"});
+</script>
+
+</body>
+</html>
